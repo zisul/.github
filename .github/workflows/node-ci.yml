@@ -124,7 +124,7 @@ jobs:
 
       - name: Cache Turborepo
         if: inputs.turbo-cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ${{ inputs.working-directory }}/.turbo
           key: ${{ runner.os }}-turbo-${{ inputs.working-directory }}-${{ github.sha }}
