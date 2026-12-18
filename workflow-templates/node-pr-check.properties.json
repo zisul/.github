@@ -1,0 +1,5 @@
+{
+  "name": "Node.js PR Check",
+  "description": "Run lint, tests, and build checks on pull requests using Zisul shared Node.js CI.",
+  "categories": ["JavaScript", "TypeScript", "Continuous integration"]
+}

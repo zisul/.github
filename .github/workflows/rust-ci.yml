@@ -1,0 +1,81 @@
+name: Reusable Rust CI
+
+on:
+  workflow_call:
+    inputs:
+      working-directory:
+        description: Working directory containing Cargo.toml
+        required: false
+        type: string
+        default: '.'
+      rust-toolchain:
+        description: Rust toolchain version or channel
+        required: false
+        type: string
+        default: 'stable'
+      check-fmt:
+        description: Run cargo fmt --all -- --check
+        required: false
+        type: boolean
+        default: true
+      run-clippy:
+        description: Run cargo clippy --all-targets -- -D warnings
+        required: false
+        type: boolean
+        default: true
+      run-tests:
+        description: Run cargo test --all-targets
+        required: false
+        type: boolean
+        default: true
+      locked:
+        description: Pass --locked to Cargo check commands
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ${{ inputs.working-directory }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ inputs.rust-toolchain }}
+          components: rustfmt, clippy
+
+      - name: Cache Cargo registry and build artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: ${{ inputs.working-directory }}
+
+      - name: Check formatting
+        if: inputs.check-fmt
+        run: cargo fmt --all -- --check
+
+      - name: Run Clippy
+        if: inputs.run-clippy
+        run: |
+          if [ "${{ inputs.locked }}" = "true" ]; then
+            cargo clippy --locked --all-targets -- -D warnings
+          else
+            cargo clippy --all-targets -- -D warnings
+          fi
+
+      - name: Run tests
+        if: inputs.run-tests
+        run: |
+          if [ "${{ inputs.locked }}" = "true" ]; then
+            cargo test --locked --all-targets
+          else
+            cargo test --all-targets
+          fi

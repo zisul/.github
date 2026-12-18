@@ -1,0 +1,21 @@
+name: Rust PR Check
+
+on:
+  pull_request:
+    branches: [$default-branch]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rust-pr-check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    uses: zisul/.github/.github/workflows/rust-ci.yml@main
+    with:
+      working-directory: '.'
+      check-fmt: true
+      run-clippy: true
+      run-tests: true

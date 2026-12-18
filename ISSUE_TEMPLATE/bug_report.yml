@@ -1,0 +1,38 @@
+name: Bug Report
+description: Report a reproducible defect or unexpected behavior
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary / 问题描述
+      description: Concise description of the bug and its impact.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to Reproduce / 复现步骤
+      description: Minimal steps, inputs, or commands to trigger the issue.
+      placeholder: |
+        1. ...
+        2. ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected vs. Actual Behavior / 预期与实际结果
+      description: What you expected to happen and what actually happened (include logs or error messages without secrets).
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: Environment / 版本与环境
+      description: Commit SHA, crate/package version, OS, Rust/Node/PostgreSQL version.
+      placeholder: "e.g., commit abc1234, Rust 1.89, PostgreSQL 17"

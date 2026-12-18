@@ -1,0 +1,35 @@
+name: Feature / Architecture Proposal
+description: Propose a new capability, crate, or architectural change
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem Statement / 背景与问题
+      description: What problem does this solve, and for which service or tenant workflow?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Design / 设计方案
+      description: High-level design, API/schema changes, and auth or tenant boundaries.
+    validations:
+      required: true
+
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope & Non-Goals / 范围与非目标
+      description: Explicitly clarify what is in scope and what is deferred.
+
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance Criteria / 验收标准
+      description: Observable tests, readbacks, or invariants required to mark this done.
+      placeholder: |
+        - [ ] ...
+        - [ ] ...

@@ -1,0 +1,25 @@
+## Summary / 变更摘要
+
+<!-- Describe what this PR changes and why. -->
+
+## Scope of Changes / 影响范围
+
+-
+
+## Database, Schema & Auth Impact / 数据库、契约与权限影响
+
+- [ ] No schema, migration, or auth boundary changes
+- [ ] Includes backwards-compatible migration / contract update (details below)
+
+## Verification / 验证证据
+
+<!-- List the exact commands executed and their observed outcomes. -->
+
+```text
+```
+
+## Pre-Merge Checklist / 合并前检查
+
+- [ ] Formatting, lint/clippy, typecheck, and tests pass locally
+- [ ] Changes stay focused on a single task without unrelated edits
+- [ ] No secrets, tokens, or local-only environment files are included
