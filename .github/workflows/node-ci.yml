@@ -90,25 +90,25 @@ jobs:
           esac
 
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: ${{ inputs.fetch-depth }}
 
       - name: Setup pnpm (explicit version)
         if: inputs.package-manager == 'pnpm' && inputs.pnpm-version != ''
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
         with:
           version: ${{ inputs.pnpm-version }}
 
       - name: Setup pnpm (from package.json)
         if: inputs.package-manager == 'pnpm' && inputs.pnpm-version == ''
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
         with:
           package_json_file: ${{ inputs.working-directory }}/package.json
 
       - name: Setup Node.js (pnpm)
         if: inputs.package-manager == 'pnpm'
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: ${{ inputs.node-version }}
           cache: pnpm
@@ -116,7 +116,7 @@ jobs:
 
       - name: Setup Node.js (npm)
         if: inputs.package-manager == 'npm'
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: ${{ inputs.node-version }}
           cache: npm
@@ -124,7 +124,7 @@ jobs:
 
       - name: Cache Turborepo
         if: inputs.turbo-cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ${{ inputs.working-directory }}/.turbo
           key: ${{ runner.os }}-turbo-${{ inputs.working-directory }}-${{ github.sha }}

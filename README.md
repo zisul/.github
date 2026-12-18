@@ -52,7 +52,7 @@ jobs:
       web: ${{ steps.filter.outputs.web }}
     steps:
       - id: filter
-        uses: dorny/paths-filter@v3
+        uses: dorny/paths-filter@v4
         with:
           filters: |
             rust:
