@@ -43,7 +43,7 @@ jobs:
           template_files=(workflow-templates/*.yml workflow-templates/*.yaml)
           if [ "${#template_files[@]}" -gt 0 ]; then
             for tpl in "${template_files[@]}"; do
-              sed 's/\$default-branch/main/g' "$tpl" > "$tmp_dir/templates/.github/workflows/$(basename "$tpl")"
+              sed 's/[$]default-branch/main/g' "$tpl" > "$tmp_dir/templates/.github/workflows/$(basename "$tpl")"
             done
             "$tmp_dir/actionlint" -color "$tmp_dir/templates/.github/workflows/"*
           fi
