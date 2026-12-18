@@ -1,0 +1,63 @@
+name: Validate Repository
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run actionlint on workflows and templates
+        shell: bash
+        env:
+          ACTIONLINT_VERSION: '1.7.12'
+          ACTIONLINT_SHA256: '8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8'
+        run: |
+          set -euo pipefail
+          tmp_dir="$(mktemp -d)"
+          trap 'rm -rf "$tmp_dir"' EXIT
+
+          archive="actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
+          curl -sSfL "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/${archive}" -o "$tmp_dir/$archive"
+          echo "${ACTIONLINT_SHA256}  ${tmp_dir}/${archive}" | sha256sum -c -
+          tar -xzf "$tmp_dir/$archive" -C "$tmp_dir" actionlint
+
+          "$tmp_dir/actionlint" -color
+
+          mkdir -p "$tmp_dir/templates/.github/workflows"
+          shopt -s nullglob
+          template_files=(workflow-templates/*.yml workflow-templates/*.yaml)
+          if [ "${#template_files[@]}" -gt 0 ]; then
+            for tpl in "${template_files[@]}"; do
+              sed 's/\$default-branch/main/g' "$tpl" > "$tmp_dir/templates/.github/workflows/$(basename "$tpl")"
+            done
+            "$tmp_dir/actionlint" -color "$tmp_dir/templates/.github/workflows/"*
+          fi
+
+      - name: Validate YAML and JSON files
+        shell: bash
+        run: |
+          set -euo pipefail
+          while IFS= read -r -d '' file; do
+            echo "Checking JSON: $file"
+            jq empty "$file"
+          done < <(find . -path './.git' -prune -o -type f -name '*.json' -print0)
+
+          while IFS= read -r -d '' file; do
+            echo "Checking YAML: $file"
+            yq eval '.' "$file" > /dev/null
+          done < <(find . -path './.git' -prune -o -type f \( -name '*.yml' -o -name '*.yaml' \) -print0)

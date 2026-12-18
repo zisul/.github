@@ -1,5 +1,6 @@
 {
   "name": "Node.js PR Check",
-  "description": "Run lint, tests, and build checks on pull requests using Zisul shared Node.js CI.",
-  "categories": ["JavaScript", "TypeScript", "Continuous integration"]
+  "description": "Run format, lint, typecheck, tests, and build checks with pnpm using Zisul shared Node.js CI.",
+  "categories": ["JavaScript", "TypeScript", "Continuous integration"],
+  "filePatterns": ["package\\.json$"]
 }

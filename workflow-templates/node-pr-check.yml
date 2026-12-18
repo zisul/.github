@@ -1,6 +1,8 @@
 name: Node.js PR Check
 
 on:
+  push:
+    branches: [$default-branch]
   pull_request:
     branches: [$default-branch]
 
@@ -8,16 +10,18 @@ permissions:
   contents: read
 
 concurrency:
-  group: node-pr-check-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
+  group: node-pr-check-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   validate:
     uses: zisul/.github/.github/workflows/node-ci.yml@main
     with:
       node-version: '22'
-      package-manager: 'npm'
+      package-manager: 'pnpm'
       working-directory: '.'
-      lint-command: 'npm run lint'
-      test-command: 'npm test'
-      build-command: 'npm run build'
+      format-command: 'pnpm run format:check'
+      lint-command: 'pnpm run lint'
+      typecheck-command: 'pnpm run typecheck'
+      test-command: 'pnpm test'
+      build-command: 'pnpm run build'

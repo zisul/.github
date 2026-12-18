@@ -2,6 +2,10 @@
 
 <!-- Describe what this PR changes and why. -->
 
+## Related Issues / 关联 Issue
+
+<!-- e.g., Closes #123 -->
+
 ## Scope of Changes / 影响范围
 
 -
@@ -10,6 +14,7 @@
 
 - [ ] No schema, migration, or auth boundary changes
 - [ ] Includes backwards-compatible migration / contract update (details below)
+- [ ] Multi-tenant isolation (`tenant_id` scoping) verified for affected queries, mutations, and credentials
 
 ## Verification / 验证证据
 

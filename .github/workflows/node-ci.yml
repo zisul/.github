@@ -9,22 +9,42 @@ on:
         type: string
         default: '22'
       package-manager:
-        description: Package manager to use (npm or pnpm)
+        description: Package manager to use (pnpm or npm)
         required: false
         type: string
-        default: 'npm'
+        default: 'pnpm'
+      pnpm-version:
+        description: Optional pnpm version override; defaults to packageManager in package.json
+        required: false
+        type: string
+        default: ''
       working-directory:
         description: Working directory containing package.json
         required: false
         type: string
         default: '.'
+      fetch-depth:
+        description: Git fetch depth (set 0 if using git-based affected detection such as turbo --affected)
+        required: false
+        type: number
+        default: 1
+      turbo-cache:
+        description: Cache .turbo directory across runs for Turborepo workspaces
+        required: false
+        type: boolean
+        default: false
       format-command:
         description: Optional format check command
         required: false
         type: string
         default: ''
       lint-command:
-        description: Optional lint or typecheck command
+        description: Optional lint command
+        required: false
+        type: string
+        default: ''
+      typecheck-command:
+        description: Optional typecheck command
         required: false
         type: string
         default: ''
@@ -38,6 +58,11 @@ on:
         required: false
         type: string
         default: ''
+      timeout-minutes:
+        description: Maximum job runtime in minutes
+        required: false
+        type: number
+        default: 20
 
 permissions:
   contents: read
@@ -45,26 +70,41 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-latest
+    timeout-minutes: ${{ inputs.timeout-minutes }}
     defaults:
       run:
+        shell: bash
         working-directory: ${{ inputs.working-directory }}
     steps:
+      - name: Validate package manager
+        working-directory: .
+        env:
+          PACKAGE_MANAGER: ${{ inputs.package-manager }}
+        run: |
+          case "$PACKAGE_MANAGER" in
+            pnpm|npm) ;;
+            *)
+              echo "::error::Unsupported package-manager: '$PACKAGE_MANAGER'. Expected 'pnpm' or 'npm'."
+              exit 1
+              ;;
+          esac
+
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          fetch-depth: ${{ inputs.fetch-depth }}
 
-      - name: Setup pnpm
-        if: inputs.package-manager == 'pnpm'
+      - name: Setup pnpm (explicit version)
+        if: inputs.package-manager == 'pnpm' && inputs.pnpm-version != ''
         uses: pnpm/action-setup@v4
-
-      - name: Setup Node.js (npm)
-        if: inputs.package-manager == 'npm'
-        uses: actions/setup-node@v4
         with:
-          node-version: ${{ inputs.node-version }}
-          cache: npm
-          cache-dependency-path: ${{ inputs.working-directory }}/package-lock.json
+          version: ${{ inputs.pnpm-version }}
+
+      - name: Setup pnpm (from package.json)
+        if: inputs.package-manager == 'pnpm' && inputs.pnpm-version == ''
+        uses: pnpm/action-setup@v4
+        with:
+          package_json_file: ${{ inputs.working-directory }}/package.json
 
       - name: Setup Node.js (pnpm)
         if: inputs.package-manager == 'pnpm'
@@ -74,21 +114,42 @@ jobs:
           cache: pnpm
           cache-dependency-path: ${{ inputs.working-directory }}/pnpm-lock.yaml
 
-      - name: Install dependencies (npm)
+      - name: Setup Node.js (npm)
         if: inputs.package-manager == 'npm'
-        run: npm ci
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ inputs.node-version }}
+          cache: npm
+          cache-dependency-path: ${{ inputs.working-directory }}/package-lock.json
+
+      - name: Cache Turborepo
+        if: inputs.turbo-cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ inputs.working-directory }}/.turbo
+          key: ${{ runner.os }}-turbo-${{ inputs.working-directory }}-${{ github.sha }}
+          restore-keys: |
+            ${{ runner.os }}-turbo-${{ inputs.working-directory }}-
 
       - name: Install dependencies (pnpm)
         if: inputs.package-manager == 'pnpm'
         run: pnpm install --frozen-lockfile
 
+      - name: Install dependencies (npm)
+        if: inputs.package-manager == 'npm'
+        run: npm ci
+
       - name: Run format check
         if: inputs.format-command != ''
         run: ${{ inputs.format-command }}
 
-      - name: Run lint / typecheck
+      - name: Run lint
         if: inputs.lint-command != ''
         run: ${{ inputs.lint-command }}
+
+      - name: Run typecheck
+        if: inputs.typecheck-command != ''
+        run: ${{ inputs.typecheck-command }}
 
       - name: Run tests
         if: inputs.test-command != ''

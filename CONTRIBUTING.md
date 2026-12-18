@@ -2,11 +2,14 @@
 
 This document defines the baseline conventions shared across all repositories in the **Zisul** organization.
 
-## 1. Repository Naming / 仓库命名
+## 1. Repository Naming & Structure / 仓库命名与结构
 
 - Use lowercase `kebab-case`: `<domain>` or `<domain>-<component>`.
 - Prefer concise domain names: e.g., `commerce`, `wms`, `auth`, `console`, `docs`, `infra`.
 - Keep organization-wide governance, templates, and reusable workflows in `zisul/.github`.
+- **Full-Stack Monorepo Convention / 全栈大单仓约定**：
+  - Keep the Rust backend in a Cargo Workspace (`crates/`, `services/`, or `backend/`) and the Web/TypeScript frontend in a `pnpm` workspace + Turborepo (e.g., `web/` containing `apps/*` and `packages/*`) within the same repository.
+  - Use `pnpm` as the default Node.js/TypeScript package manager and pin `"packageManager": "pnpm@<version>"` in `package.json` (`npm` remains supported for standalone scripts when needed).
 
 ## 2. Branch Strategy / 分支策略
 
@@ -36,8 +39,8 @@ Keep commits focused and atomic; do not mix unrelated formatting sweeps with fun
 
 - Keep pull requests small, single-purpose, and easy to review.
 - Every PR targeting `main` must pass the repository's CI checks before merging:
-  - **Rust**: `cargo fmt --all -- --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test --all-targets`
-  - **Node.js / TypeScript**: formatter, linter/typechecker, tests, and production build
+  - **Rust**: `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace --all-targets`, `cargo test --workspace --doc`
+  - **Node.js / TypeScript (`pnpm` / Turborepo)**: format check, lint, typecheck, tests, and production build (e.g., `pnpm turbo run format:check lint typecheck test build`)
 - Prefer **Squash and merge** so `main` retains a clean linear history.
 - Never force-push `main`, and never commit secrets, private keys, `.env` credentials, or local database dumps.
 
@@ -49,3 +52,4 @@ Configure an organization-level or repository-level Ruleset targeting `main`:
 - Block force pushes
 - Require a pull request before merging
 - Require status checks to pass before merging (require branches to be up to date)
+  - For full-stack monorepos using path-filtered CI, require the single unified **`CI Gate`** status check so skipped stack jobs (e.g., skipping Rust checks on a web-only PR) never block merges.

@@ -1,0 +1,110 @@
+name: Full-Stack CI
+
+on:
+  push:
+    branches: [$default-branch]
+  pull_request:
+    branches: [$default-branch]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fullstack-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  changes:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      rust: ${{ steps.filter.outputs.rust }}
+      web: ${{ steps.filter.outputs.web }}
+    steps:
+      - name: Detect changed stacks
+        id: filter
+        uses: dorny/paths-filter@v3
+        with:
+          filters: |
+            rust:
+              - 'Cargo.toml'
+              - 'Cargo.lock'
+              - 'rust-toolchain.toml'
+              - 'crates/**'
+              - 'services/**'
+              - 'backend/**'
+              - '.github/workflows/**'
+            web:
+              - 'web/**'
+              - '.github/workflows/**'
+
+  rust:
+    needs: [changes]
+    if: ${{ !cancelled() && (github.event_name == 'push' || (needs.changes.result == 'success' && needs.changes.outputs.rust == 'true')) }}
+    permissions:
+      contents: read
+    uses: zisul/.github/.github/workflows/rust-ci.yml@main
+    with:
+      working-directory: '.'
+      check-fmt: true
+      run-clippy: true
+      run-tests: true
+      run-doctests: true
+      locked: true
+
+  web:
+    needs: [changes]
+    if: ${{ !cancelled() && (github.event_name == 'push' || (needs.changes.result == 'success' && needs.changes.outputs.web == 'true')) }}
+    permissions:
+      contents: read
+    uses: zisul/.github/.github/workflows/node-ci.yml@main
+    with:
+      node-version: '22'
+      package-manager: 'pnpm'
+      working-directory: 'web'
+      turbo-cache: true
+      format-command: 'pnpm turbo run format:check'
+      lint-command: 'pnpm turbo run lint'
+      typecheck-command: 'pnpm turbo run typecheck'
+      test-command: 'pnpm turbo run test'
+      build-command: 'pnpm turbo run build'
+
+  ci-gate:
+    name: CI Gate
+    needs: [changes, rust, web]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Verify stack job results
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          CHANGES_RESULT: ${{ needs.changes.result }}
+          RUST_RESULT: ${{ needs.rust.result }}
+          WEB_RESULT: ${{ needs.web.result }}
+        run: |
+          echo "event=$EVENT_NAME changes=$CHANGES_RESULT rust=$RUST_RESULT web=$WEB_RESULT"
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            if [ "$CHANGES_RESULT" != "success" ]; then
+              echo "::error::changes job did not succeed (result=$CHANGES_RESULT)"
+              exit 1
+            fi
+            for res in "$RUST_RESULT" "$WEB_RESULT"; do
+              if [ "$res" != "success" ] && [ "$res" != "skipped" ]; then
+                echo "::error::Required stack job failed or was cancelled (rust=$RUST_RESULT, web=$WEB_RESULT)"
+                exit 1
+              fi
+            done
+          else
+            if [ "$RUST_RESULT" != "success" ] || [ "$WEB_RESULT" != "success" ]; then
+              echo "::error::Push CI requires both rust and web to succeed (rust=$RUST_RESULT, web=$WEB_RESULT)"
+              exit 1
+            fi
+          fi

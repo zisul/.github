@@ -19,12 +19,17 @@ on:
         type: boolean
         default: true
       run-clippy:
-        description: Run cargo clippy --all-targets -- -D warnings
+        description: Run cargo clippy --workspace --all-targets -- -D warnings
         required: false
         type: boolean
         default: true
       run-tests:
-        description: Run cargo test --all-targets
+        description: Run cargo test --workspace --all-targets
+        required: false
+        type: boolean
+        default: true
+      run-doctests:
+        description: Run cargo test --workspace --doc
         required: false
         type: boolean
         default: true
@@ -33,6 +38,16 @@ on:
         required: false
         type: boolean
         default: false
+      sqlx-offline:
+        description: Set SQLX_OFFLINE=true for offline compile-time query checks
+        required: false
+        type: boolean
+        default: false
+      timeout-minutes:
+        description: Maximum job runtime in minutes
+        required: false
+        type: number
+        default: 20
 
 permissions:
   contents: read
@@ -40,8 +55,14 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-latest
+    timeout-minutes: ${{ inputs.timeout-minutes }}
+    env:
+      CARGO_TERM_COLOR: always
+      RUST_BACKTRACE: '1'
+      SQLX_OFFLINE: ${{ inputs.sqlx-offline }}
     defaults:
       run:
+        shell: bash
         working-directory: ${{ inputs.working-directory }}
     steps:
       - name: Checkout repository
@@ -57,6 +78,7 @@ jobs:
         uses: Swatinem/rust-cache@v2
         with:
           workspaces: ${{ inputs.working-directory }}
+          cache-on-failure: true
 
       - name: Check formatting
         if: inputs.check-fmt
@@ -64,18 +86,33 @@ jobs:
 
       - name: Run Clippy
         if: inputs.run-clippy
+        env:
+          LOCKED: ${{ inputs.locked }}
         run: |
-          if [ "${{ inputs.locked }}" = "true" ]; then
-            cargo clippy --locked --all-targets -- -D warnings
+          if [ "$LOCKED" = "true" ]; then
+            cargo clippy --locked --workspace --all-targets -- -D warnings
           else
-            cargo clippy --all-targets -- -D warnings
+            cargo clippy --workspace --all-targets -- -D warnings
           fi
 
       - name: Run tests
         if: inputs.run-tests
+        env:
+          LOCKED: ${{ inputs.locked }}
         run: |
-          if [ "${{ inputs.locked }}" = "true" ]; then
-            cargo test --locked --all-targets
+          if [ "$LOCKED" = "true" ]; then
+            cargo test --locked --workspace --all-targets
           else
-            cargo test --all-targets
+            cargo test --workspace --all-targets
+          fi
+
+      - name: Run doctests
+        if: inputs.run-doctests
+        env:
+          LOCKED: ${{ inputs.locked }}
+        run: |
+          if [ "$LOCKED" = "true" ]; then
+            cargo test --locked --workspace --doc
+          else
+            cargo test --workspace --doc
           fi

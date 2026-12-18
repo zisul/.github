@@ -1,6 +1,8 @@
 name: Rust PR Check
 
 on:
+  push:
+    branches: [$default-branch]
   pull_request:
     branches: [$default-branch]
 
@@ -8,8 +10,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: rust-pr-check-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
+  group: rust-pr-check-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   validate:
@@ -19,3 +21,5 @@ jobs:
       check-fmt: true
       run-clippy: true
       run-tests: true
+      run-doctests: true
+      locked: true

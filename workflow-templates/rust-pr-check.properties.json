@@ -1,5 +1,6 @@
 {
   "name": "Rust PR Check",
   "description": "Validate rustfmt, Clippy lints, and Cargo tests on pull requests using Zisul shared Rust CI.",
-  "categories": ["Rust", "Continuous integration"]
+  "categories": ["Rust", "Continuous integration"],
+  "filePatterns": ["Cargo\\.toml$"]
 }
