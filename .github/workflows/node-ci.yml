@@ -96,13 +96,13 @@ jobs:
 
       - name: Setup pnpm (explicit version)
         if: inputs.package-manager == 'pnpm' && inputs.pnpm-version != ''
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
         with:
           version: ${{ inputs.pnpm-version }}
 
       - name: Setup pnpm (from package.json)
         if: inputs.package-manager == 'pnpm' && inputs.pnpm-version == ''
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
         with:
           package_json_file: ${{ inputs.working-directory }}/package.json
 
