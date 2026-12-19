@@ -2,7 +2,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/zisul/.github/main/assets/brand/zisul-header-dark.svg" />
     <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/zisul/.github/main/assets/brand/zisul-header-light.svg" />
-    <img alt="Zisul" src="https://raw.githubusercontent.com/zisul/.github/main/assets/brand/zisul-header-light.svg" height="44" />
+    <img alt="Zisul" src="https://raw.githubusercontent.com/zisul/.github/main/assets/brand/zisul-header-light.svg" height="48" />
   </picture>
 </p>
 
