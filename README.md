@@ -8,23 +8,27 @@
 
 # zisul/.github
 
-Organization-wide community health files, engineering conventions, starter workflow templates, and reusable GitHub Actions workflows for **Zisul**.
+Organization-wide community health files, engineering conventions, brand assets, starter workflow templates, and reusable GitHub Actions workflows for **Zisul**.
 
 ## Contents
 
 | Path | Purpose |
 | :--- | :--- |
 | [`profile/README.md`](./profile/README.md) | Public organization profile rendered at `https://github.com/zisul` |
-| [`assets/brand/`](./assets/brand) | Official Zisul v2 vector logos, icons, favicon, and 512×512 organization avatar |
-| [`CONTRIBUTING.md`](./CONTRIBUTING.md) | Repository naming, full-stack monorepo layout, commit, and PR quality standards |
-| [`SECURITY.md`](./SECURITY.md) | Private vulnerability reporting and credential hygiene policy |
+| [`assets/brand/`](./assets/brand) | Official flat anti-aliased Zisul vector logos, icons, favicons, 2× PNGs, and brand guide |
+| [`CONTRIBUTING.md`](./CONTRIBUTING.md) | Repository naming, full-stack/Python conventions, multi-tenant review baseline, and PR gates |
+| [`SECURITY.md`](./SECURITY.md) | Private vulnerability reporting, response SLA, secret hygiene, and CI hardening standards |
+| [`CODE_OF_CONDUCT.md`](./CODE_OF_CONDUCT.md) | Organization-wide engineering collaboration standards |
+| [`SUPPORT.md`](./SUPPORT.md) | Issue triage and support routing guide |
 | [`PULL_REQUEST_TEMPLATE.md`](./PULL_REQUEST_TEMPLATE.md) | Default pull request checklist inherited across organization repositories |
-| [`ISSUE_TEMPLATE/`](./ISSUE_TEMPLATE) | Default Bug Report and Feature / Architecture Proposal forms |
+| [`ISSUE_TEMPLATE/`](./ISSUE_TEMPLATE) | Default Bug Report, Feature / Architecture Proposal forms, and contact links |
 | [`.github/workflows/rust-ci.yml`](./.github/workflows/rust-ci.yml) | Reusable Rust CI workflow (`workflow_call`) |
 | [`.github/workflows/node-ci.yml`](./.github/workflows/node-ci.yml) | Reusable Node.js / `pnpm` / Turborepo CI workflow (`workflow_call`) |
-| [`.github/workflows/validate.yml`](./.github/workflows/validate.yml) | Self-CI checking `.github/workflows/` and `workflow-templates/` with pinned `actionlint` + `yq`/`jq` |
+| [`.github/workflows/python-ci.yml`](./.github/workflows/python-ci.yml) | Reusable Python CI workflow (`workflow_call`) |
+| [`.github/workflows/pr-hygiene.yml`](./.github/workflows/pr-hygiene.yml) | Reusable Conventional Commits PR title check (`workflow_call`) |
+| [`.github/workflows/validate.yml`](./.github/workflows/validate.yml) | Self-CI running pinned `actionlint`, `jq`/`yq`, and flat anti-aliased SVG validation |
 | [`.github/dependabot.yml`](./.github/dependabot.yml) | Weekly Dependabot updates for GitHub Actions dependencies |
-| [`workflow-templates/`](./workflow-templates) | Starter templates (`fullstack-ci`, `rust-pr-check`, `node-pr-check`) shown in the **Actions** tab |
+| [`workflow-templates/`](./workflow-templates) | Branded starter templates (`fullstack-ci`, `rust-pr-check`, `node-pr-check`, `python-pr-check`) shown in the **Actions** tab |
 
 ## Reusable Workflows
 
@@ -200,6 +204,56 @@ jobs:
       typecheck-command: 'pnpm run typecheck'
       test-command: 'pnpm test'
       build-command: 'pnpm run build'
+```
+
+### Python / MCP Service CI
+
+Create `.github/workflows/ci.yml` in a Python repository:
+
+```yaml
+name: Python CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: python-ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  validate:
+    uses: zisul/.github/.github/workflows/python-ci.yml@main
+    with:
+      python-version: '3.12'
+      working-directory: '.'
+      install-command: ''
+      format-command: ''
+      lint-command: ''
+      typecheck-command: ''
+      test-command: 'python -m unittest discover -v'
+```
+
+### PR Hygiene (Conventional Commits Title Check)
+
+```yaml
+name: PR Hygiene
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  pull-requests: read
+
+jobs:
+  title:
+    uses: zisul/.github/.github/workflows/pr-hygiene.yml@main
 ```
 
 ## Versioning Note

@@ -1,3 +1,5 @@
+<!-- PR Title should follow Conventional Commits: feat(scope): ..., fix: ..., docs: ..., ci: ... -->
+
 ## Summary / 变更摘要
 
 <!-- Describe what this PR changes and why. -->
@@ -25,6 +27,8 @@
 
 ## Pre-Merge Checklist / 合并前检查
 
+- [ ] PR title follows Conventional Commits (`feat` / `fix` / `refactor` / `docs` / `test` / `chore` / `ci`)
 - [ ] Formatting, lint/clippy, typecheck, and tests pass locally
+- [ ] Documentation or brand assets updated where relevant (no unapproved SVG gradients/filters)
 - [ ] Changes stay focused on a single task without unrelated edits
 - [ ] No secrets, tokens, or local-only environment files are included

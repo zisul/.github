@@ -6,9 +6,9 @@
   </picture>
 </p>
 
-Modular B2B commerce, warehousing, and multi-application operations platform built with Rust, PostgreSQL, and modern web tooling.
+Modular B2B commerce, warehousing, and multi-application operations platform built with Rust, PostgreSQL, TypeScript, and Python/MCP tooling.
 
-面向多应用协同的模块化 B2B 电商、仓储与运营平台底座，基于 Rust、PostgreSQL 与现代 Web 技术栈构建。
+面向多应用协同的模块化 B2B 电商、仓储与运营平台底座，基于 Rust、PostgreSQL、TypeScript 与 Python/MCP 技术栈构建。
 
 ## Architecture Principles / 架构原则
 
@@ -17,9 +17,21 @@ Modular B2B commerce, warehousing, and multi-application operations platform bui
 - **Strongly Typed Transactional Kernels / 强类型事务内核**：Minor-unit integer money arithmetic, explicit lifecycle state machines, idempotent mutations, and transactional outboxes.
 - **Single-Binary Services / 单二进制交付**：Predictable latency, low memory footprint, and clean container deployment across commerce, WMS, and operational tools.
 
-## Governance & Standards / 治理与规范
+## Technology Baseline / 技术栈基线
 
-- [Repository & Engineering Standards / 仓库与工程规范](https://github.com/zisul/.github/blob/main/CONTRIBUTING.md) — Naming, branching, Conventional Commits, PR gates, and ruleset baselines
-- [Security Policy / 安全策略](https://github.com/zisul/.github/blob/main/SECURITY.md) — Private vulnerability disclosure and secret-hygiene rules
-- [Shared CI & Templates / 共享 CI 与模板](https://github.com/zisul/.github) — Reusable Rust and Node.js GitHub Actions workflows and starter templates
-- [Brand Assets / 品牌视觉资产](https://github.com/zisul/.github/tree/main/assets/brand) — Official Zisul v2 vector logos, icons, favicon, and organization avatar
+| Layer / 层级 | Stack / 选型 | CI Baseline / 质量基线 |
+| :--- | :--- | :--- |
+| Backend / 后端服务 | Rust (Cargo Workspace) · PostgreSQL | `rustfmt` · `clippy -D warnings` · unit & doc tests |
+| Web / 前端应用 | TypeScript · `pnpm` · Turborepo | format check · lint · typecheck · tests · build |
+| Automation & MCP / 自动化与 MCP | Python 3.12+ | `ruff` / lint · optional typecheck · `pytest` / `unittest` |
+| Delivery / 交付与治理 | GitHub Actions · Conventional Commits | Minimal `permissions` · SHA256-pinned linters · Rulesets |
+
+## Governance, CI & Assets / 治理、共享 CI 与品牌资产
+
+| Area / 模块 | Link / 入口 | Description / 说明 |
+| :--- | :--- | :--- |
+| Standards / 工程规范 | [CONTRIBUTING.md](https://github.com/zisul/.github/blob/main/CONTRIBUTING.md) | Naming, full-stack monorepo layout, multi-tenant review, and PR gates |
+| Security / 安全策略 | [SECURITY.md](https://github.com/zisul/.github/blob/main/SECURITY.md) | Private vulnerability reporting, response SLA, and CI hardening |
+| Community / 社区准则 | [CODE_OF_CONDUCT.md](https://github.com/zisul/.github/blob/main/CODE_OF_CONDUCT.md) · [SUPPORT.md](https://github.com/zisul/.github/blob/main/SUPPORT.md) | Collaboration expectations and issue triage channels |
+| Shared CI / 复用工作流 | [zisul/.github](https://github.com/zisul/.github) | Reusable Rust, Node.js, Python, and PR-hygiene workflows & starter templates |
+| Brand Kit / 品牌资产 | [assets/brand](https://github.com/zisul/.github/tree/main/assets/brand) | Official flat anti-aliased SVGs, supersampled PNG/ICO kit, and color palette |

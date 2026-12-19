@@ -1,0 +1,7 @@
+{
+  "name": "Python PR Check",
+  "description": "Validate Python formatting, linting, typechecking, and tests on pull requests using Zisul shared Python CI.",
+  "iconName": "zisul",
+  "categories": ["Python", "Continuous integration"],
+  "filePatterns": ["pyproject\\.toml$", "requirements.*\\.txt$", "\\.py$"]
+}

@@ -3,3 +3,9 @@ contact_links:
   - name: Security Vulnerability Report / 安全漏洞私密报告
     url: https://github.com/zisul/.github/blob/main/SECURITY.md
     about: Please report security vulnerabilities privately rather than opening a public issue.
+  - name: Support & Triage Guide / 支持与反馈指南
+    url: https://github.com/zisul/.github/blob/main/SUPPORT.md
+    about: Find the right channel for questions, bugs, architecture proposals, and brand assets.
+  - name: Contributing & Governance / 协作与工程规范
+    url: https://github.com/zisul/.github/blob/main/CONTRIBUTING.md
+    about: Review repository layout, commit conventions, multi-tenant baselines, and PR gates.

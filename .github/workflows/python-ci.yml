@@ -1,0 +1,127 @@
+name: Reusable Python CI
+
+on:
+  workflow_call:
+    inputs:
+      python-version:
+        description: Python version to install
+        required: false
+        type: string
+        default: '3.12'
+      working-directory:
+        description: Working directory for Python commands
+        required: false
+        type: string
+        default: '.'
+      cache:
+        description: Optional setup-python cache mode ('', 'pip', 'poetry', or 'pipenv')
+        required: false
+        type: string
+        default: ''
+      cache-dependency-path:
+        description: Optional dependency file path when cache is enabled
+        required: false
+        type: string
+        default: ''
+      install-command:
+        description: Optional dependency install command (e.g. 'pip install -r requirements.txt')
+        required: false
+        type: string
+        default: ''
+      format-command:
+        description: Optional format check command (e.g. 'ruff format --check .')
+        required: false
+        type: string
+        default: ''
+      lint-command:
+        description: Optional lint command (e.g. 'ruff check .')
+        required: false
+        type: string
+        default: ''
+      typecheck-command:
+        description: Optional typecheck command (e.g. 'mypy .')
+        required: false
+        type: string
+        default: ''
+      test-command:
+        description: Optional test command (e.g. 'pytest' or 'python -m unittest')
+        required: false
+        type: string
+        default: ''
+      timeout-minutes:
+        description: Maximum job runtime in minutes
+        required: false
+        type: number
+        default: 15
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ inputs.timeout-minutes }}
+    defaults:
+      run:
+        shell: bash
+        working-directory: ${{ inputs.working-directory }}
+    steps:
+      - name: Validate cache input
+        working-directory: .
+        env:
+          CACHE_MODE: ${{ inputs.cache }}
+        run: |
+          case "$CACHE_MODE" in
+            ''|pip|poetry|pipenv) ;;
+            *)
+              echo "::error::Unsupported cache mode: '$CACHE_MODE'. Expected '', 'pip', 'poetry', or 'pipenv'."
+              exit 1
+              ;;
+          esac
+
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Python (no cache)
+        if: inputs.cache == ''
+        uses: actions/setup-python@v6
+        with:
+          python-version: ${{ inputs.python-version }}
+
+      - name: Setup Python (with cache)
+        if: inputs.cache != ''
+        uses: actions/setup-python@v6
+        with:
+          python-version: ${{ inputs.python-version }}
+          cache: ${{ inputs.cache }}
+          cache-dependency-path: ${{ inputs.cache-dependency-path }}
+
+      - name: Install dependencies
+        if: inputs.install-command != ''
+        env:
+          CMD: ${{ inputs.install-command }}
+        run: bash -euo pipefail -c "$CMD"
+
+      - name: Run format check
+        if: inputs.format-command != ''
+        env:
+          CMD: ${{ inputs.format-command }}
+        run: bash -euo pipefail -c "$CMD"
+
+      - name: Run lint
+        if: inputs.lint-command != ''
+        env:
+          CMD: ${{ inputs.lint-command }}
+        run: bash -euo pipefail -c "$CMD"
+
+      - name: Run typecheck
+        if: inputs.typecheck-command != ''
+        env:
+          CMD: ${{ inputs.typecheck-command }}
+        run: bash -euo pipefail -c "$CMD"
+
+      - name: Run tests
+        if: inputs.test-command != ''
+        env:
+          CMD: ${{ inputs.test-command }}
+        run: bash -euo pipefail -c "$CMD"
