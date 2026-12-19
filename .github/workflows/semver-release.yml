@@ -1,0 +1,119 @@
+name: Reusable SemVer Release
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: Optional SemVer tag to release (defaults to github.ref_name)
+        required: false
+        type: string
+        default: ''
+      default-branch:
+        description: Base branch that the release tag commit must belong to
+        required: false
+        type: string
+        default: 'main'
+      update-major-tag:
+        description: Advance floating major tag (e.g. v1) on stable non-draft releases
+        required: false
+        type: boolean
+        default: false
+      generate-notes:
+        description: Auto-generate categorized GitHub Release notes
+        required: false
+        type: boolean
+        default: true
+      draft:
+        description: Create release as a draft
+        required: false
+        type: boolean
+        default: false
+      timeout-minutes:
+        description: Maximum job runtime in minutes
+        required: false
+        type: number
+        default: 10
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: SemVer Release
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ inputs.timeout-minutes }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Validate tag and publish GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_TAG: ${{ inputs.tag }}
+          REF_NAME: ${{ github.ref_name }}
+          DEFAULT_BRANCH: ${{ inputs.default-branch }}
+          UPDATE_MAJOR_TAG: ${{ inputs.update-major-tag }}
+          GENERATE_NOTES: ${{ inputs.generate-notes }}
+          DRAFT: ${{ inputs.draft }}
+        run: |
+          set -euo pipefail
+
+          target_tag="${INPUT_TAG:-$REF_NAME}"
+          semver_re='^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$'
+          if [[ ! "$target_tag" =~ $semver_re ]]; then
+            echo "::error::Tag '$target_tag' does not match SemVer 2.0.0 format (expected vMAJOR.MINOR.PATCH[-prerelease][+build])."
+            exit 1
+          fi
+
+          major="${BASH_REMATCH[1]}"
+          prerelease_part="${BASH_REMATCH[4]:-}"
+          is_prerelease="false"
+          if [ -n "$prerelease_part" ]; then
+            is_prerelease="true"
+          fi
+
+          git fetch origin --tags "refs/heads/${DEFAULT_BRANCH}:refs/remotes/origin/${DEFAULT_BRANCH}"
+
+          if ! git rev-parse -q --verify "refs/tags/${target_tag}" >/dev/null; then
+            echo "::error::Tag 'refs/tags/${target_tag}' does not exist."
+            exit 1
+          fi
+
+          tag_sha="$(git rev-list -n 1 "refs/tags/${target_tag}")"
+          if ! git merge-base --is-ancestor "$tag_sha" "refs/remotes/origin/${DEFAULT_BRANCH}"; then
+            echo "::error::Tag '${target_tag}' (${tag_sha}) is not an ancestor of origin/${DEFAULT_BRANCH}."
+            exit 1
+          fi
+
+          if gh release view "$target_tag" >/dev/null 2>&1; then
+            echo "::error::GitHub Release '${target_tag}' already exists. Refusing to overwrite."
+            exit 1
+          fi
+
+          cmd=(gh release create "$target_tag" --target "$tag_sha" --title "$target_tag")
+          if [ "$GENERATE_NOTES" = "true" ]; then
+            cmd+=(--generate-notes)
+          fi
+          if [ "$is_prerelease" = "true" ]; then
+            cmd+=(--prerelease)
+          fi
+          if [ "$DRAFT" = "true" ]; then
+            cmd+=(--draft)
+          fi
+
+          echo "Creating release: ${target_tag} (${tag_sha}, prerelease=${is_prerelease}, draft=${DRAFT})"
+          "${cmd[@]}"
+
+          if [ "$UPDATE_MAJOR_TAG" = "true" ] && [ "$is_prerelease" = "false" ] && [ "$DRAFT" = "false" ]; then
+            major_tag="v${major}"
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git tag -fa "$major_tag" -m "Floating major tag pointing to ${target_tag}" "$tag_sha"
+            git push origin "refs/tags/${major_tag}" --force
+            echo "Updated floating major tag ${major_tag} -> ${target_tag} (${tag_sha})"
+          else
+            echo "Skipping floating major tag update (update_major_tag=${UPDATE_MAJOR_TAG}, prerelease=${is_prerelease}, draft=${DRAFT})."
+          fi

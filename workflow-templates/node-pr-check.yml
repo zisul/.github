@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   validate:
-    uses: zisul/.github/.github/workflows/node-ci.yml@main
+    uses: zisul/.github/.github/workflows/node-ci.yml@v1
     with:
       node-version: '22'
       package-manager: 'pnpm'

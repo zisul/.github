@@ -30,8 +30,8 @@ Modular B2B commerce, warehousing, and multi-application operations platform bui
 
 | Area / 模块 | Link / 入口 | Description / 说明 |
 | :--- | :--- | :--- |
-| Standards / 工程规范 | [CONTRIBUTING.md](https://github.com/zisul/.github/blob/main/CONTRIBUTING.md) | Naming, full-stack monorepo layout, multi-tenant review, and PR gates |
+| Standards / 工程规范 | [CONTRIBUTING.md](https://github.com/zisul/.github/blob/main/CONTRIBUTING.md) · [VERSIONING.md](https://github.com/zisul/.github/blob/main/VERSIONING.md) | Repository layout, multi-tenant review, SemVer 2.0.0, and PR gates |
 | Security / 安全策略 | [SECURITY.md](https://github.com/zisul/.github/blob/main/SECURITY.md) | Private vulnerability reporting, response SLA, and CI hardening |
 | Community / 社区准则 | [CODE_OF_CONDUCT.md](https://github.com/zisul/.github/blob/main/CODE_OF_CONDUCT.md) · [SUPPORT.md](https://github.com/zisul/.github/blob/main/SUPPORT.md) | Collaboration expectations and issue triage channels |
-| Shared CI / 复用工作流 | [zisul/.github](https://github.com/zisul/.github) | Reusable Rust, Node.js, Python, and PR-hygiene workflows & starter templates |
+| Shared CI / 复用工作流 | [zisul/.github](https://github.com/zisul/.github) · [CHANGELOG.md](https://github.com/zisul/.github/blob/main/CHANGELOG.md) | Reusable Rust, Node.js, Python, PR-hygiene, and SemVer release workflows (`@v1`) |
 | Brand Kit / 品牌资产 | [assets/brand](https://github.com/zisul/.github/tree/main/assets/brand) | Official flat anti-aliased SVGs, supersampled PNG/ICO kit, and color palette |

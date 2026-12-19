@@ -1,0 +1,43 @@
+changelog:
+  exclude:
+    labels:
+      - ignore-for-release
+      - duplicate
+      - wontfix
+    authors:
+      - dependabot
+      - dependabot[bot]
+  categories:
+    - title: Breaking Changes / 破坏性变更
+      labels:
+        - breaking
+        - breaking-change
+    - title: Features / 新功能
+      labels:
+        - enhancement
+        - feat
+        - feature
+    - title: Bug Fixes / 问题修复
+      labels:
+        - bug
+        - fix
+    - title: Security / 安全加固
+      labels:
+        - security
+    - title: Performance & Refactoring / 性能与重构
+      labels:
+        - perf
+        - refactor
+    - title: Documentation & Brand / 文档与品牌
+      labels:
+        - documentation
+        - docs
+        - brand
+    - title: CI & Maintenance / CI 与维护
+      labels:
+        - ci
+        - chore
+        - dependencies
+    - title: Other Changes / 其他变更
+      labels:
+        - '*'

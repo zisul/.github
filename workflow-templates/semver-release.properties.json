@@ -1,0 +1,7 @@
+{
+  "name": "SemVer Release",
+  "description": "Validate vMAJOR.MINOR.PATCH tags, prevent unmerged releases, and publish categorized GitHub Releases using Zisul shared SemVer CI.",
+  "iconName": "zisul",
+  "categories": ["Deployment", "Continuous integration"],
+  "filePatterns": ["CHANGELOG\\.md$", "Cargo\\.toml$", "package\\.json$", "pyproject\\.toml$"]
+}
