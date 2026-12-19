@@ -1,0 +1,41 @@
+name: Reusable PR Hygiene
+
+on:
+  workflow_call:
+    inputs:
+      allowed-types:
+        description: Pipe-separated Conventional Commits types
+        required: false
+        type: string
+        default: 'feat|fix|refactor|docs|test|chore|ci|perf|build|revert'
+      timeout-minutes:
+        description: Maximum job runtime in minutes
+        required: false
+        type: number
+        default: 5
+
+permissions:
+  pull-requests: read
+
+jobs:
+  pr-title:
+    name: PR Title (Conventional Commits)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ inputs.timeout-minutes }}
+    steps:
+      - name: Validate PR title format
+        shell: bash
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          ALLOWED_TYPES: ${{ inputs.allowed-types }}
+        run: |
+          set -euo pipefail
+          pattern="^(${ALLOWED_TYPES})(\([a-zA-Z0-9._/-]+\))?!?: .+"
+          if [[ "$PR_TITLE" =~ $pattern ]]; then
+            echo "PR title matches Conventional Commits: $PR_TITLE"
+          else
+            echo "::error::PR title must follow Conventional Commits (e.g. 'feat(scope): summary'). Got: $PR_TITLE"
+            echo "::error::Allowed types: ${ALLOWED_TYPES}"
+            exit 1
+          fi

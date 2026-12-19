@@ -1,0 +1,26 @@
+name: Python PR Check
+
+on:
+  push:
+    branches: [$default-branch]
+  pull_request:
+    branches: [$default-branch]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: python-pr-check-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  validate:
+    uses: zisul/.github/.github/workflows/python-ci.yml@main
+    with:
+      python-version: '3.12'
+      working-directory: '.'
+      install-command: ''
+      format-command: ''
+      lint-command: ''
+      typecheck-command: ''
+      test-command: 'python -m unittest discover -v'

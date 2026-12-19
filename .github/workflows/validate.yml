@@ -61,3 +61,43 @@ jobs:
             echo "Checking YAML: $file"
             yq eval '.' "$file" > /dev/null
           done < <(find . -path './.git' -prune -o -type f \( -name '*.yml' -o -name '*.yaml' \) -print0)
+
+      - name: Validate brand and template SVGs
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import glob
+          import sys
+          import xml.etree.ElementTree as ET
+
+          svg_files = sorted(glob.glob("assets/brand/*.svg") + glob.glob("workflow-templates/*.svg"))
+          if not svg_files:
+              print("::error::No SVG files found to validate.")
+              sys.exit(1)
+
+          forbidden_tags = {"script", "linearGradient", "radialGradient", "filter"}
+          errors = []
+          for path in svg_files:
+              print(f"Checking SVG: {path}")
+              try:
+                  tree = ET.parse(path)
+              except ET.ParseError as exc:
+                  errors.append(f"{path}: invalid XML ({exc})")
+                  continue
+              root = tree.getroot()
+              if root.attrib.get("shape-rendering") != "geometricPrecision":
+                  errors.append(f"{path}: missing shape-rendering='geometricPrecision' on root <svg>")
+              for elem in root.iter():
+                  local_tag = elem.tag.rsplit("}", 1)[-1]
+                  if local_tag in forbidden_tags:
+                      errors.append(f"{path}: forbidden element <{local_tag}>")
+                  if "transform" in elem.attrib:
+                      errors.append(f"{path}: forbidden transform attribute on <{local_tag}>")
+
+          if errors:
+              for err in errors:
+                  print(f"::error::{err}")
+              sys.exit(1)
+          print(f"Validated {len(svg_files)} SVG file(s) with zero errors.")
+          PY

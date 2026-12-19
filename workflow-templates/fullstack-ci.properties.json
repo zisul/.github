@@ -1,6 +1,7 @@
 {
   "name": "Zisul Full-Stack Monorepo CI",
   "description": "Path-filtered Rust (Cargo Workspace) + Web (pnpm + Turborepo) CI with a single required CI Gate check.",
+  "iconName": "zisul",
   "categories": ["Rust", "TypeScript", "Continuous integration"],
   "filePatterns": ["Cargo\\.toml$", "pnpm-workspace\\.yaml$"]
 }
