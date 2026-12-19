@@ -17,6 +17,8 @@ Organization-wide community health files, engineering conventions, brand assets,
 | [`profile/README.md`](./profile/README.md) | Public organization profile rendered at `https://github.com/zisul` |
 | [`assets/brand/`](./assets/brand) | Official flat anti-aliased Zisul vector logos, icons, favicons, 2× PNGs, and brand guide |
 | [`CONTRIBUTING.md`](./CONTRIBUTING.md) | Repository naming, full-stack/Python conventions, multi-tenant review baseline, and PR gates |
+| [`VERSIONING.md`](./VERSIONING.md) | Organization-wide Semantic Versioning 2.0.0, floating `@v1` tags, and multi-stack release policy |
+| [`CHANGELOG.md`](./CHANGELOG.md) | Versioned release history for `zisul/.github` |
 | [`SECURITY.md`](./SECURITY.md) | Private vulnerability reporting, response SLA, secret hygiene, and CI hardening standards |
 | [`CODE_OF_CONDUCT.md`](./CODE_OF_CONDUCT.md) | Organization-wide engineering collaboration standards |
 | [`SUPPORT.md`](./SUPPORT.md) | Issue triage and support routing guide |
@@ -26,9 +28,12 @@ Organization-wide community health files, engineering conventions, brand assets,
 | [`.github/workflows/node-ci.yml`](./.github/workflows/node-ci.yml) | Reusable Node.js / `pnpm` / Turborepo CI workflow (`workflow_call`) |
 | [`.github/workflows/python-ci.yml`](./.github/workflows/python-ci.yml) | Reusable Python CI workflow (`workflow_call`) |
 | [`.github/workflows/pr-hygiene.yml`](./.github/workflows/pr-hygiene.yml) | Reusable Conventional Commits PR title check (`workflow_call`) |
+| [`.github/workflows/semver-release.yml`](./.github/workflows/semver-release.yml) | Reusable SemVer 2.0.0 tag validation, GitHub Release, and floating major tag workflow (`workflow_call`) |
+| [`.github/workflows/release.yml`](./.github/workflows/release.yml) | Self-release pipeline triggered on `v*.*.*` tags (advances floating `v<MAJOR>`) |
 | [`.github/workflows/validate.yml`](./.github/workflows/validate.yml) | Self-CI running pinned `actionlint`, `jq`/`yq`, and flat anti-aliased SVG validation |
+| [`.github/release.yml`](./.github/release.yml) | Categorized auto-generated GitHub Release notes configuration |
 | [`.github/dependabot.yml`](./.github/dependabot.yml) | Weekly Dependabot updates for GitHub Actions dependencies |
-| [`workflow-templates/`](./workflow-templates) | Branded starter templates (`fullstack-ci`, `rust-pr-check`, `node-pr-check`, `python-pr-check`) shown in the **Actions** tab |
+| [`workflow-templates/`](./workflow-templates) | Branded starter templates (`fullstack-ci`, `rust-pr-check`, `node-pr-check`, `python-pr-check`, `semver-release`) shown in the **Actions** tab |
 
 ## Reusable Workflows
 
@@ -85,7 +90,7 @@ jobs:
     if: ${{ !cancelled() && (github.event_name == 'push' || (needs.changes.result == 'success' && needs.changes.outputs.rust == 'true')) }}
     permissions:
       contents: read
-    uses: zisul/.github/.github/workflows/rust-ci.yml@main
+    uses: zisul/.github/.github/workflows/rust-ci.yml@v1
     with:
       working-directory: '.'
       check-fmt: true
@@ -99,7 +104,7 @@ jobs:
     if: ${{ !cancelled() && (github.event_name == 'push' || (needs.changes.result == 'success' && needs.changes.outputs.web == 'true')) }}
     permissions:
       contents: read
-    uses: zisul/.github/.github/workflows/node-ci.yml@main
+    uses: zisul/.github/.github/workflows/node-ci.yml@v1
     with:
       node-version: '22'
       package-manager: 'pnpm'
@@ -160,7 +165,7 @@ concurrency:
 
 jobs:
   validate:
-    uses: zisul/.github/.github/workflows/rust-ci.yml@main
+    uses: zisul/.github/.github/workflows/rust-ci.yml@v1
     with:
       working-directory: '.'
       check-fmt: true
@@ -193,7 +198,7 @@ concurrency:
 
 jobs:
   validate:
-    uses: zisul/.github/.github/workflows/node-ci.yml@main
+    uses: zisul/.github/.github/workflows/node-ci.yml@v1
     with:
       node-version: '22'
       package-manager: 'pnpm'
@@ -228,7 +233,7 @@ concurrency:
 
 jobs:
   validate:
-    uses: zisul/.github/.github/workflows/python-ci.yml@main
+    uses: zisul/.github/.github/workflows/python-ci.yml@v1
     with:
       python-version: '3.12'
       working-directory: '.'
@@ -253,9 +258,31 @@ permissions:
 
 jobs:
   title:
-    uses: zisul/.github/.github/workflows/pr-hygiene.yml@main
+    uses: zisul/.github/.github/workflows/pr-hygiene.yml@v1
+```
+
+### SemVer Release Automation
+
+```yaml
+name: SemVer Release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    uses: zisul/.github/.github/workflows/semver-release.yml@v1
+    with:
+      default-branch: 'main'
+      update-major-tag: false
+      generate-notes: true
 ```
 
 ## Versioning Note
 
-Templates currently reference `@main` while initial organization repositories are being bootstrapped. Once multiple production repositories depend on these reusable workflows, tag a major release (`v1` / `v1.0.0`) in `zisul/.github` and switch caller `uses:` references to `@v1` so breaking workflow changes can be rolled out intentionally.
+Templates and caller examples reference **`@v1`**, the floating major version tag that automatically tracks the latest stable `v1.x.y` release. High-sensitivity pipelines may pin an exact immutable release tag (e.g., `@v1.0.0`) or commit SHA. See [`VERSIONING.md`](./VERSIONING.md) for the full organization-wide SemVer 2.0.0 policy.

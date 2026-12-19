@@ -47,7 +47,7 @@ jobs:
     if: ${{ !cancelled() && (github.event_name == 'push' || (needs.changes.result == 'success' && needs.changes.outputs.rust == 'true')) }}
     permissions:
       contents: read
-    uses: zisul/.github/.github/workflows/rust-ci.yml@main
+    uses: zisul/.github/.github/workflows/rust-ci.yml@v1
     with:
       working-directory: '.'
       check-fmt: true
@@ -61,7 +61,7 @@ jobs:
     if: ${{ !cancelled() && (github.event_name == 'push' || (needs.changes.result == 'success' && needs.changes.outputs.web == 'true')) }}
     permissions:
       contents: read
-    uses: zisul/.github/.github/workflows/node-ci.yml@main
+    uses: zisul/.github/.github/workflows/node-ci.yml@v1
     with:
       node-version: '22'
       package-manager: 'pnpm'

@@ -57,8 +57,9 @@ Every change touching business data, contracts, or auth boundaries must verify:
 
 ## 6. Versioning & Releases / 版本与发布策略
 
-- Use [Semantic Versioning](https://semver.org/) (`vMAJOR.MINOR.PATCH`) for libraries, services, and shared workflows.
-- Shared workflows in `zisul/.github` currently track `@main` during initial bootstrap; once multiple production repositories depend on them, cut a `v1` / `v1.0.0` release tag and move callers to `@v1`.
+- All repositories follow [Semantic Versioning 2.0.0](./VERSIONING.md) (`vMAJOR.MINOR.PATCH`).
+- Shared workflows in `zisul/.github` are consumed via the floating major tag **`@v1`** (or an exact immutable tag such as `@v1.0.0` for strict pinning); breaking changes always increment the major version (`v2`).
+- Use the reusable [`semver-release.yml`](./.github/workflows/semver-release.yml) workflow and `.github/release.yml` to automate tag validation and categorized GitHub Releases.
 
 ## 7. Brand Assets / 品牌视觉规范
 

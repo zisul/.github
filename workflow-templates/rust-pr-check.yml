@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   validate:
-    uses: zisul/.github/.github/workflows/rust-ci.yml@main
+    uses: zisul/.github/.github/workflows/rust-ci.yml@v1
     with:
       working-directory: '.'
       check-fmt: true

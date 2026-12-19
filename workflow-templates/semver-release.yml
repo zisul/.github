@@ -1,0 +1,34 @@
+name: SemVer Release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing SemVer tag to release (e.g. v1.0.0)
+        required: true
+        type: string
+      draft:
+        description: Create release as a draft
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: semver-release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    uses: zisul/.github/.github/workflows/semver-release.yml@v1
+    with:
+      tag: ${{ inputs.tag || github.ref_name }}
+      default-branch: '$default-branch'
+      update-major-tag: false
+      generate-notes: true
+      draft: ${{ inputs.draft || false }}
