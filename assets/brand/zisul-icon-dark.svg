@@ -1,55 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="ZISUL App Icon Dark">
-  <defs>
-    <clipPath id="zisul-app-clip">
-      <rect x="4" y="4" width="112" height="112" rx="26" ry="26" />
-    </clipPath>
-    <linearGradient id="zisul-app-bg" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#171B24" />
-      <stop offset="100%" stop-color="#0B0D12" />
-    </linearGradient>
-    <radialGradient id="zisul-app-glow" cx="50%" cy="0%" r="72%" fx="50%" fy="0%">
-      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.18" />
-      <stop offset="55%" stop-color="#38BDF8" stop-opacity="0.04" />
-      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0" />
-    </radialGradient>
-    <linearGradient id="zisul-app-rim" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#7DD3FC" stop-opacity="0.55" />
-      <stop offset="28%" stop-color="#FFFFFF" stop-opacity="0.14" />
-      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.04" />
-    </linearGradient>
-    <linearGradient id="zisul-app-cyan-a" x1="77.5" y1="10" x2="52.6" y2="38.6" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#BAE6FD" />
-      <stop offset="50%" stop-color="#38BDF8" />
-      <stop offset="100%" stop-color="#0284C7" />
-    </linearGradient>
-    <linearGradient id="zisul-app-cyan-b" x1="22.5" y1="90" x2="47.4" y2="61.4" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#BAE6FD" />
-      <stop offset="50%" stop-color="#38BDF8" />
-      <stop offset="100%" stop-color="#0284C7" />
-    </linearGradient>
-    <linearGradient id="zisul-app-top-edge" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0" />
-      <stop offset="50%" stop-color="#7DD3FC" stop-opacity="0.72" />
-      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0" />
-    </linearGradient>
-    <filter id="zisul-mark-shadow" x="-15%" y="-15%" width="130%" height="135%">
-      <feDropShadow dx="0" dy="2.2" stdDeviation="2.4" flood-color="#000000" flood-opacity="0.45" />
-    </filter>
-  </defs>
-  <g clip-path="url(#zisul-app-clip)">
-    <rect x="4" y="4" width="112" height="112" fill="url(#zisul-app-bg)" />
-    <rect x="4" y="4" width="112" height="112" fill="url(#zisul-app-glow)" />
-    <path d="M 4 4 H 116 V 6.0 H 4 Z" fill="url(#zisul-app-top-edge)" />
-  </g>
-  <rect x="4.6" y="4.6" width="110.8" height="110.8" rx="25.4" ry="25.4" fill="none" stroke="url(#zisul-app-rim)" stroke-width="1.2" />
-  <g transform="translate(18, 18) scale(0.84)" filter="url(#zisul-mark-shadow)">
+  <rect x="4" y="4" width="112" height="112" rx="26" ry="26" fill="#0F1115" stroke="#1E2430" stroke-width="1.2" />
+  <g transform="translate(18, 18) scale(0.84)">
     <g fill="#F4F6F8">
       <path d="M 10 10 H 70.1 L 52.5 27.6 H 10 Z" />
       <path d="M 47.4 40.1 V 65.1 L 22.5 90 L 10 77.5 Z" />
       <path d="M 52.6 59.9 V 34.9 L 77.5 10 L 90 22.5 Z" />
       <path d="M 90 90 H 29.9 L 47.5 72.4 H 90 Z" />
     </g>
-    <path d="M 77.5 10 L 79.35 11.85 L 52.6 38.6 V 34.9 Z" fill="url(#zisul-app-cyan-a)" />
-    <path d="M 22.5 90 L 20.65 88.15 L 47.4 61.4 V 65.1 Z" fill="url(#zisul-app-cyan-b)" />
+    <g fill="#38BDF8">
+      <path d="M 77.5 10 L 79.35 11.85 L 52.6 38.6 V 34.9 Z" />
+      <path d="M 22.5 90 L 20.65 88.15 L 47.4 61.4 V 65.1 Z" />
+    </g>
   </g>
 </svg>
