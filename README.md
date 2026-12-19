@@ -1,3 +1,11 @@
+<p align="left">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/brand/zisul-header-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="./assets/brand/zisul-header-light.svg" />
+    <img alt="Zisul" src="./assets/brand/zisul-header-light.svg" height="44" />
+  </picture>
+</p>
+
 # zisul/.github
 
 Organization-wide community health files, engineering conventions, starter workflow templates, and reusable GitHub Actions workflows for **Zisul**.
@@ -7,6 +15,7 @@ Organization-wide community health files, engineering conventions, starter workf
 | Path | Purpose |
 | :--- | :--- |
 | [`profile/README.md`](./profile/README.md) | Public organization profile rendered at `https://github.com/zisul` |
+| [`assets/brand/`](./assets/brand) | Official Zisul v2 vector logos, icons, favicon, and 512×512 organization avatar |
 | [`CONTRIBUTING.md`](./CONTRIBUTING.md) | Repository naming, full-stack monorepo layout, commit, and PR quality standards |
 | [`SECURITY.md`](./SECURITY.md) | Private vulnerability reporting and credential hygiene policy |
 | [`PULL_REQUEST_TEMPLATE.md`](./PULL_REQUEST_TEMPLATE.md) | Default pull request checklist inherited across organization repositories |

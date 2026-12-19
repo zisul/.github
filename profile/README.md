@@ -1,4 +1,10 @@
-# Zisul
+<p align="left">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/zisul/.github/main/assets/brand/zisul-header-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/zisul/.github/main/assets/brand/zisul-header-light.svg" />
+    <img alt="Zisul" src="https://raw.githubusercontent.com/zisul/.github/main/assets/brand/zisul-header-light.svg" height="44" />
+  </picture>
+</p>
 
 Modular B2B commerce, warehousing, and multi-application operations platform built with Rust, PostgreSQL, and modern web tooling.
 
@@ -16,3 +22,4 @@ Modular B2B commerce, warehousing, and multi-application operations platform bui
 - [Repository & Engineering Standards / 仓库与工程规范](https://github.com/zisul/.github/blob/main/CONTRIBUTING.md) — Naming, branching, Conventional Commits, PR gates, and ruleset baselines
 - [Security Policy / 安全策略](https://github.com/zisul/.github/blob/main/SECURITY.md) — Private vulnerability disclosure and secret-hygiene rules
 - [Shared CI & Templates / 共享 CI 与模板](https://github.com/zisul/.github) — Reusable Rust and Node.js GitHub Actions workflows and starter templates
+- [Brand Assets / 品牌视觉资产](https://github.com/zisul/.github/tree/main/assets/brand) — Official Zisul v2 vector logos, icons, favicon, and organization avatar
