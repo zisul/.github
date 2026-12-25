@@ -84,13 +84,13 @@ jobs:
 
       - name: Setup Python (no cache)
         if: inputs.cache == ''
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@v7
         with:
           python-version: ${{ inputs.python-version }}
 
       - name: Setup Python (with cache)
         if: inputs.cache != ''
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@v7
         with:
           python-version: ${{ inputs.python-version }}
           cache: ${{ inputs.cache }}
